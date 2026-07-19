@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Blog Details | BlogHub</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:#f5f7fb;
+}
+
+.navbar{
+    background:#4f46e5;
+}
+
+.card{
+    border:none;
+    border-radius:15px;
+}
+
+.blog-image{
+    width:100%;
+    max-height:400px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.comment-card{
+    border-left:4px solid #4f46e5;
+}
+
+textarea{
+    resize:none;
+}
+
+</style>
+</head>
+
+<body>
+
+
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+<div class="container">
+
+<a class="navbar-brand" href="index.html">
+<i class="bi bi-journal-richtext"></i>
+BlogHub
+</a>
+
+<div class="ms-auto">
+
+<a href="dashboard.html" class="btn btn-light btn-sm">
+Dashboard
+</a>
+
+</div>
+
+</div>
+
+</nav>
+
+<div class="container mt-5">
+
+<div class="card shadow">
+
+<div class="card-body">
+
+<h2 id="title"></h2>
+
+<p class="text-muted">
+
+By <span id="author"></span> |
+<span id="date"></span> |
+<span id="category"></span>
+
+</p>
+
+<img id="image" class="blog-image mb-4">
+
+<p id="content"></p>
+
+<hr>
+
+<button class="btn btn-danger" onclick="likePost()">
+<i class="bi bi-heart-fill"></i>
+Like
+(<span id="likeCount">0</span>)
+</button>
+
+</div>
+
+</div>
+
+
+
+<div class="card shadow mt-4">
+
+<div class="card-body">
+
+<h4>
+
+Comments
+
+(<span id="commentCount">0</span>)
+
+</h4>
+
+<textarea
+id="comment"
+class="form-control mt-3"
+rows="4"
+placeholder="Write a comment..."></textarea>
+
+<button
+class="btn btn-primary mt-3"
+onclick="addComment()">
+
+Post Comment
+
+</button>
+
+<hr>
+
+<div id="commentsContainer"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+if(posts.length==0){
+
+alert("No blog posts available.");
+
+window.location="dashboard.html";
+
+}
+
+let post = posts[posts.length-1];
+
+document.getElementById("title").innerHTML=post.title;
+document.getElementById("author").innerHTML=post.author;
+document.getElementById("date").innerHTML=post.date;
+document.getElementById("category").innerHTML=post.category;
+document.getElementById("content").innerHTML=post.content;
+document.getElementById("likeCount").innerHTML=post.likes;
+
+if(post.image){
+document.getElementById("image").src=post.image;
+}else{
+document.getElementById("image").style.display="none";
+}
+
+function displayComments(){
+
+let container=document.getElementById("commentsContainer");
+
+container.innerHTML="";
+
+document.getElementById("commentCount").innerHTML=post.comments.length;
+
+post.comments.forEach(function(comment,index){
+
+container.innerHTML+=`
+
+<div class="card comment-card mb-3">
+
+<div class="card-body">
+
+<h6>${comment.user}</h6>
+
+<p>${comment.text}</p>
+
+<small class="text-muted">${comment.date}</small>
+
+<br><br>
+
+<button
+class="btn btn-sm btn-outline-danger"
+onclick="deleteComment(${index})">
+
+Delete
+
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+displayComments();
+
+function addComment(){
+
+let text=document.getElementById("comment").value.trim();
+
+if(text==""){
+
+alert("Enter a comment.");
+
+return;
+
+}
+
+let user=JSON.parse(localStorage.getItem("user"));
+
+post.comments.push({
+
+user:user.name,
+text:text,
+date:new Date().toLocaleString()
+
+});
+
+posts[posts.length-1]=post;
+
+localStorage.setItem("posts",JSON.stringify(posts));
+
+document.getElementById("comment").value="";
+
+displayComments();
+
+}
+
+function deleteComment(index){
+
+post.comments.splice(index,1);
+
+posts[posts.length-1]=post;
+
+localStorage.setItem("posts",JSON.stringify(posts));
+
+displayComments();
+
+}
+
+function likePost(){
+
+post.likes++;
+
+posts[posts.length-1]=post;
+
+localStorage.setItem("posts",JSON.stringify(posts));
+
+document.getElementById("likeCount").innerHTML=post.likes;
+
+}
+
+</script>
+
+</body>
+</html>
